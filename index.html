@@ -77,6 +77,8 @@
   #names .lit img { filter: blur(3.5px); opacity: .8; }
   #names .lit.fixo img { filter: brightness(0) invert(1) blur(3.5px); opacity: .45; }
   #names button:has(img)::after { display: none; }
+  #lista { display: contents; }
+  #atual { display: none; }
   #wall { display: flex; gap: 12px; align-items: flex-start; }
   .col { flex: 1; display: grid; gap: 12px; }
   .col:nth-child(even) { margin-top: 6vw; }
@@ -126,12 +128,24 @@
     h1 { grid-area: 2 / 1; align-self: end; }
     #face { position: relative; right: auto; grid-area: 2 / 1; align-self: end; justify-self: center; width: 112vw; margin: -24px -30vw 0; overflow: hidden; }
     .logo { font-size: 17px !important; }
-    .wall { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    #names { top: 0; z-index: 4; display: flex; gap: 14px; margin: 0 calc(-1 * var(--side)); padding: env(safe-area-inset-top, 0px) var(--side) 0; background: var(--bg); overflow-x: auto; scrollbar-width: none; }
-    #names button { flex: none; border: 0; font-size: 15px; min-height: 60px; }
-    #names button:has(img) { padding: 0 64px 0 6px; }
-    #names small { margin-top: 5px; font-size: 12px; }
-    #names img { width: 100px; height: 50px; }
+    .wall { display: block; }
+    /* As marcas todas à vista, em duas colunas. Abaixo, a barra #atual diz a marca e a função; ao descer, ela gruda no topo e reabre a lista. */
+    #lista { display: block; margin-bottom: 8px; }
+    #names { position: static; grid-template-columns: 1fr 1fr; gap: 8px; }
+    #names button { min-height: 58px; padding: 0 12px; border: 1px solid rgba(238, 235, 228, .22); font-size: clamp(10px, 3.1vw, 15px); line-height: 1.15; white-space: normal; }
+    #names button.lit { border-color: var(--red); }
+    #names small, #names button::after { display: none; }
+    #names img { right: 6px; width: 84px; height: 40px; }
+    #names.aberta { position: fixed; inset: calc(56px + env(safe-area-inset-top, 0px)) 0 auto; z-index: 5; padding: 12px var(--side) 20px; background: var(--bg); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .6); clip-path: inset(0 0 -100vmax); }
+    #atual { all: unset; box-sizing: border-box; position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100vw; height: calc(56px + env(safe-area-inset-top, 0px)); margin: 0 calc(-1 * var(--side)) 8px; padding: env(safe-area-inset-top, 0px) var(--side) 0; background: var(--bg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    #atual:disabled { cursor: default; }
+    #atual:disabled i { visibility: hidden; }
+    #atual:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+    #atual b { display: block; font: 800 15px/1.1 var(--display); font-stretch: 125%; text-transform: uppercase; }
+    #atual small { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.2; }
+    #atual i { flex: none; display: flex; align-items: center; gap: 7px; padding: 9px 11px; border: 1px solid rgba(238, 235, 228, .4); border-radius: 99px; font: 600 14px/1 Inter, sans-serif; }
+    #atual i::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+    #atual[aria-expanded="true"] i::after { margin-top: 4px; transform: rotate(225deg); }
     #wall, .col { gap: 8px; }
     .tag { padding: 9px 8px; font-size: 13px; }
     .tag b { font-size: 12px; letter-spacing: -.02em; }
@@ -161,7 +175,7 @@
 <main>
   <section id="trabalhos">
     <div class="head"><h2>Em destaque<i class="dot"></i></h2><p>Escolha uma marca para ver só os trabalhos dela.</p></div>
-    <div class="wall"><div id="names" role="group" aria-label="Marcas"></div><div id="wall"></div></div>
+    <div class="wall"><div id="lista"><div id="names" role="group" aria-label="Marcas"></div></div><button id="atual" type="button" aria-expanded="false" aria-controls="names"></button><div id="wall"></div></div>
     <div class="more"><p>Aqui estão apenas os destaques, o restante está no Instagram.</p><a class="btn" href="https://www.instagram.com/pedrada.rec/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>Ver todos os trabalhos</a></div>
   </section>
 
@@ -197,12 +211,13 @@
 {
 const PERFIL = "https://www.instagram.com/pedrada.rec/";
 const IG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>`;
-// Para ligar um trabalho ao post: coloque o link do Instagram como último item da linha.
+// Para ligar um trabalho ao post: coloque o link do Instagram ou do Pixieset como último item da linha.
 // Cada marca: nome, sua função, trabalhos. A ordem aqui é a ordem no site (a lista "logos" segue a mesma).
 // ["v" = vídeo | "f" = foto | "x" = espaço vazio, arquivo em media/, descrição, link do post]
 const marcas = [
   ["BMW", "Captação, Edição e Fotografias", [
-    ["v", "bmw", "Reel do BMW X1"], ["f", "bmw1", "Capô e grade do BMW X1"], ["f", "bmw2", "Banco de couro vermelho"], ["f", "bmw3", "Volante do BMW X1"]]],
+    ["v", "bmwGS", "Lançamento da moto R 1300 GS", "https://www.instagram.com/p/Dc3shTEhKuk/"], ["f", "bmwFla", "Rogério Flausino com o BMW M235", "https://www.instagram.com/p/DbDzf-nF7a5/"], ["f", "bmwRod", "Roda do BMW M135", "https://www.instagram.com/p/DdB-i1YCT9k/"], ["v", "bmwM2v", "Detalhes do BMW M2 azul", "https://www.instagram.com/p/DZqTERaAUVf/"],
+    ["f", "bmwTra", "Traseira do BMW M135 azul", "https://www.instagram.com/p/DdB-i1YCT9k/"], ["f", "bmwM2", "BMW M2 vermelho na concessionária", "https://www.instagram.com/p/DdB-i1YCT9k/"], ["v", "bmw", "Reel do BMW X1"], ["f", "bmw1", "Capô e grade do BMW X1"], ["f", "bmw2", "Banco de couro vermelho"], ["f", "bmw3", "Volante do BMW X1"]]],
   ["Bauducco", "Direção, Captação, Edição e Fotografias", [
     ["v", "bauA", "Reality Bauducco Lovers"], ["f", "bau1", "Elenco no sofá com pacotes de Bauducco"], ["v", "bauB", "Reality Bauducco Lovers"], ["f", "bau2", "Elenco reagindo ao celular"]]],
   ["Multiplan", "Captação, Edição e Fotografias", [
@@ -211,14 +226,16 @@ const marcas = [
     ["v", "sbhA", "Reel no hortifrúti"], ["v", "sbhB", "Reel nos corredores da loja"], ["v", "sbhC", "Bastidores da gravação"]]],
   ["Dudalina", "Captação, Edição e Fotografias", [
     ["f", "dud1", "Modelo ajustando a gola"], ["f", "dud2", "Cabides de madeira com camisas"], ["f", "dud3", "Modelo diante das araras"], ["f", "dud4", "Manequim na vitrine"]]],
-  ["Xeque Mate", "Direção, Captação e Edição", [["x", "", "Vídeo"], ["x", "", "Foto"], ["x", "", "Foto"]]],
-  ["Sebrae", "Fotografias", [["x", "", "Vídeo"], ["x", "", "Foto"], ["x", "", "Foto"]]],
+  ["Xeque Mate", "Direção, Captação e Edição", [
+    ["v", "xeq", "Reel da coleção Lab, Lost e Xeque Mate", "https://www.instagram.com/p/Dfm85_oJUQ-/"]]],
+  ["Sebrae", "Fotografias", [
+    ["f", "seb1", "Ciclista atravessando uma poça na trilha", "https://pedrada.pixieset.com/guerrilhasebraecheckinvaledoaco/f/54133759/"], ["f", "seb2", "Produtores no engenho com o sol ao fundo", "https://pedrada.pixieset.com/guerrilhasebraecheckinvaledoaco/f/54130409/"], ["f", "seb3", "Produtora mostrando dois queijos", "https://pedrada.pixieset.com/guerrilhasebraecheckinvaledoaco/f/54127167/"], ["f", "seb4", "Brinde à noite", "https://pedrada.pixieset.com/guerrilhasebraecheckinvaledoaco/f/54133069/"]]],
 ];
 const $ = id => document.getElementById(id);
 const razao = t => t === "f" ? 2 / 3 : 9 / 16;
 $("word").innerHTML = [..."PEDRADA"].map((c, i) => `<b style="--d:${i}">${c}</b>`).join("") + '<i class="dot"></i>';
 
-const nomes = $("names"), wall = $("wall");
+const nomes = $("names"), wall = $("wall"), atual = $("atual");
 const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const toque = matchMedia("(hover: none)").matches || innerWidth <= 760;
 let marca = null, colunas = 0;
@@ -234,7 +251,7 @@ function pintar(c, i) { // i: 0 = pedra, 1 = capacete
 
 const obra = (m, [t, arq, desc, link]) => t === "x"
   ? `<div class="work soon" data-m="${m}"><div class="pic" style="--a:${2 / 3}"><div class="obra" aria-hidden="true"><canvas></canvas><canvas></canvas></div>Site em construção</div><div class="tag"><b>${marcas[m][0]}</b>Em breve</div></div>`
-  : `<a class="work" data-m="${m}" href="${link || PERFIL}" target="_blank" rel="noopener" aria-label="${marcas[m][0]}: ${desc}, ver no Instagram"><div class="pic" style="--a:${razao(t)}">${t === "v"
+  : `<a class="work" data-m="${m}" href="${link || PERFIL}" target="_blank" rel="noopener" aria-label="${marcas[m][0]}: ${desc}, ver no ${(link || PERFIL).includes("pixieset") ? "Pixieset" : "Instagram"}"><div class="pic" style="--a:${razao(t)}">${t === "v"
     ? `<video src="media/${arq}.mp4" poster="media/${arq}.jpg" muted loop playsinline preload="none"></video>`
     : `<img src="media/${arq}.jpg" alt="" loading="lazy">`}</div><div class="tag"><b>${marcas[m][0]}</b>${t === "v" ? "Vídeo" : "Foto"}</div></a>`;
 
@@ -247,7 +264,25 @@ function acender(m) {
   nomes.classList.toggle("busy", m !== null);
   [...nomes.children].forEach(b => b.classList.toggle("lit", m !== null && b.dataset.m === String(m)));
   wall.querySelectorAll(".work").forEach(w => w.classList.toggle("lit", w.dataset.m === String(m)));
+  atual.innerHTML = `<span><b>${m === null ? "Todas" : marcas[m][0]}</b>${m === null ? "" : `<small>${marcas[m][1]}</small>`}</span><i>Marcas</i>`;
 }
+// No celular: abre e fecha a lista de marcas pela barra fixa. A altura reservada evita que a página pule.
+function abrir(sim) {
+  $("lista").style.minHeight = sim ? $("lista").offsetHeight + "px" : "";
+  nomes.classList.toggle("aberta", sim);
+  atual.setAttribute("aria-expanded", String(sim));
+}
+atual.addEventListener("click", () => abrir(!nomes.classList.contains("aberta")));
+addEventListener("keydown", e => { if (e.key === "Escape") abrir(false); });
+document.addEventListener("click", e => { if (nomes.classList.contains("aberta") && !e.target.closest("#names, #atual")) { e.preventDefault(); abrir(false); } }, true);
+function grudar() {
+  const solta = atual.getBoundingClientRect().top >= 1; // folga para frações de pixel
+  if (solta === atual.disabled) return;
+  atual.disabled = solta;
+  if (solta) abrir(false);
+}
+atual.disabled = true;
+addEventListener("scroll", grudar, { passive: true });
 function montar() {
   colunas = marca === null && innerWidth > 1100 ? 3 : 2;
   naTela.disconnect();
@@ -270,10 +305,13 @@ nomes.innerHTML = marcas.map((m, i) => `<button type="button" data-m="${i}" clas
 nomes.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   marca = b.dataset.m === "null" || b.dataset.m === String(marca) ? null : Number(b.dataset.m);
+  abrir(false);
   montar();
   if (marca === null && !toque) acender(0);
   const y = wall.getBoundingClientRect().top;
-  if (y < 0) scrollBy({ top: y - (innerWidth <= 760 ? 72 : 28), behavior: "instant" });
+  if (innerWidth <= 760) scrollBy({ top: y - atual.offsetHeight - 8, behavior: "instant" });
+  else if (y < 0) scrollBy({ top: y - 28, behavior: "instant" });
+  grudar();
   seguir();
 });
 // A última marca vista continua acesa, para sempre haver cor na tela.
@@ -287,11 +325,8 @@ function seguir() {
   if (!toque || marca !== null) return;
   const meio = innerHeight / 2; let perto = null, d = innerHeight / 2;
   wall.querySelectorAll(".work").forEach(w => { const r = w.getBoundingClientRect(), k = Math.abs(r.top + r.height / 2 - meio); if (k < d) { d = k; perto = w; } });
-  const m = perto && perto.dataset.m, atual = nomes.querySelector(".lit")?.dataset.m ?? null;
-  if (m === atual) return;
-  acender(m);
-  const b = nomes.querySelector(".lit");
-  if (b && innerWidth <= 760) nomes.scrollTo({ left: b.offsetLeft - 20, behavior: parado ? "auto" : "smooth" });
+  const m = perto && perto.dataset.m, acesa = nomes.querySelector(".lit")?.dataset.m ?? null;
+  if (m !== acesa) acender(m);
 }
 if (toque) addEventListener("scroll", seguir, { passive: true });
 addEventListener("resize", () => { if ((marca === null && innerWidth > 1100 ? 3 : 2) !== colunas) montar(); });
