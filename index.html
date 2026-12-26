@@ -63,9 +63,11 @@
   .wall { display: grid; grid-template-columns: 27vw minmax(0, 1fr); gap: 3vw; padding: 0 var(--side) clamp(40px, 4vw, 64px); align-items: start; }
   .more { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px 28px; padding: 0 var(--side) clamp(72px, 8vw, 120px); }
   #names { position: sticky; top: 28px; display: grid; }
-  #names button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: clamp(58px, 9.5vh, 80px); border-top: 1px solid rgba(238, 235, 228, .22); font: 800 clamp(13px, 1.75vw, 34px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em; white-space: nowrap; }
+  #names button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: clamp(54px, 8.4vh, 80px); border-top: 1px solid rgba(238, 235, 228, .22); font: 800 clamp(13px, 1.75vw, 34px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em; white-space: normal; }
   #names button::after { content: ""; width: .5em; height: .5em; margin-left: .35em; background: var(--red); transform: scale(0); transition: transform .2s steps(4); }
   #names .lit::after { transform: none; }
+  #names b { font-weight: inherit; }
+  #names .longo, #atual .longo { font-size: .8em; white-space: nowrap; }
   #names button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
   #names.busy button:not(.lit) { color: #a3a099; }
   /* Nome na frente, logo oficial desfocado atrás: cinza em repouso, na cor da marca quando acende. */
@@ -76,7 +78,7 @@
   #names .mono img { filter: brightness(0) invert(1) blur(3.5px); }
   #names .lit img { filter: blur(3.5px); opacity: .8; }
   #names .lit.fixo img { filter: brightness(0) invert(1) blur(3.5px); opacity: .45; }
-  #names button:has(img)::after { display: none; }
+  #names button[data-m]:not([data-m="null"])::after { display: none; }
   #lista { display: contents; }
   #atual { display: none; }
   #wall { display: flex; gap: 12px; align-items: flex-start; }
@@ -135,6 +137,8 @@
     #names button { min-height: 58px; padding: 0 12px; border: 1px solid rgba(238, 235, 228, .22); font-size: clamp(10px, 3.1vw, 15px); line-height: 1.15; white-space: normal; }
     #names button.lit { border-color: var(--red); }
     #names small, #names button::after { display: none; }
+    #names .longo { font-size: 1em; white-space: normal; }
+    #atual .longo { font-size: 11.5px; }
     #names img { right: 6px; width: 84px; height: 40px; }
     #names.aberta { position: fixed; inset: calc(56px + env(safe-area-inset-top, 0px)) 0 auto; z-index: 5; padding: 12px var(--side) 20px; background: var(--bg); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .6); clip-path: inset(0 0 -100vmax); }
     #atual { all: unset; box-sizing: border-box; position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100vw; height: calc(56px + env(safe-area-inset-top, 0px)); margin: 0 calc(-1 * var(--side)) 8px; padding: env(safe-area-inset-top, 0px) var(--side) 0; background: var(--bg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -212,27 +216,66 @@
 const PERFIL = "https://www.instagram.com/pedrada.rec/";
 const IG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>`;
 // Para ligar um trabalho ao post: coloque o link do Instagram ou do Pixieset como último item da linha.
-// Cada marca: nome, sua função, trabalhos. A ordem aqui é a ordem no site (a lista "logos" segue a mesma).
+// Cada marca: nome, sua função, trabalhos. A ordem aqui é a ordem no site (a lista "logos" segue a mesma; sem logo, fica só o nome).
 // ["v" = vídeo | "f" = foto | "x" = espaço vazio, arquivo em media/, descrição, link do post]
 const marcas = [
   ["BMW", "Captação, Edição e Fotografias", [
-    ["v", "bmwGS", "Lançamento da moto R 1300 GS", "https://www.instagram.com/p/Dc3shTEhKuk/"], ["f", "bmwFla", "Rogério Flausino com o BMW M235", "https://www.instagram.com/p/DbDzf-nF7a5/"], ["f", "bmwRod", "Roda do BMW M135", "https://www.instagram.com/p/DdB-i1YCT9k/"], ["v", "bmwM2v", "Detalhes do BMW M2 azul", "https://www.instagram.com/p/DZqTERaAUVf/"],
-    ["f", "bmwTra", "Traseira do BMW M135 azul", "https://www.instagram.com/p/DdB-i1YCT9k/"], ["f", "bmwM2", "BMW M2 vermelho na concessionária", "https://www.instagram.com/p/DdB-i1YCT9k/"], ["v", "bmw", "Reel do BMW X1"], ["f", "bmw1", "Capô e grade do BMW X1"], ["f", "bmw2", "Banco de couro vermelho"], ["f", "bmw3", "Volante do BMW X1"]]],
+    ["v", "bmwFlaV", "Rogério Flausino na estrada com a BMW", "https://www.instagram.com/p/Db5_MCeth1h/"],
+    ["f", "bmwFla", "Rogério Flausino com o BMW M235", "https://www.instagram.com/p/DbDzf-nF7a5/"],
+    ["v", "bmwGS", "Lançamento da moto R 1300 GS", "https://www.instagram.com/p/Dc3shTEhKuk/"],
+    ["f", "bmwRod", "Roda do BMW M135", "https://www.instagram.com/p/DdB-i1YCT9k/"],
+    ["v", "bmwIx2", "A rotina de Rogério Flausino com o BMW iX2", "https://www.instagram.com/p/DSDnevUgWUd/"],
+    ["f", "bmwM2", "BMW M2 vermelho na concessionária", "https://www.instagram.com/p/DdB-i1YCT9k/"],
+    ["f", "bmwFl2", "Rogério Flausino atrás do BMW M235", "https://www.instagram.com/p/DbDzf-nF7a5/"],
+    ["v", "bmwM2v", "Detalhes do BMW M2 azul", "https://www.instagram.com/p/DZqTERaAUVf/"],
+    ["v", "bmwCer", "Rogério Flausino na Euroville BMW", "https://www.instagram.com/p/DWY3q_ojkZs/"],
+    ["f", "bmwTra", "Traseira do BMW M135 azul", "https://www.instagram.com/p/DdB-i1YCT9k/"],
+    ["f", "bmwSix", "Aula de pilates entre os carros da Euroville", "https://www.instagram.com/p/Da-y-NHFSDC/"],
+    ["v", "bmwI4", "Detalhes do BMW i4", "https://www.instagram.com/p/DUBFm6Ajpct/"],
+    ["v", "bmwMot", "Vídeo da BMW Motorrad", "https://www.instagram.com/p/DbVqgdagGJU/"],
+    ["v", "bmw", "Reel do BMW X1"], ["f", "bmw1", "Capô e grade do BMW X1"], ["f", "bmw2", "Banco de couro vermelho"], ["f", "bmw3", "Volante do BMW X1"]]],
   ["Bauducco", "Direção, Captação, Edição e Fotografias", [
     ["v", "bauA", "Reality Bauducco Lovers"], ["f", "bau1", "Elenco no sofá com pacotes de Bauducco"], ["v", "bauB", "Reality Bauducco Lovers"], ["f", "bau2", "Elenco reagindo ao celular"]]],
   ["Multiplan", "Captação, Edição e Fotografias", [
     ["v", "mulB", "Reel da campanha de Natal"], ["v", "mulA", "Reel da bolsa Richards"], ["v", "mulC", "Happy hour com influenciadores"], ["v", "mulD", "Reel do Creators Challenge"]]],
+  ["Shows e Artistas", "Captação, Edição e Fotografias", [
+    ["v", "shoUS", "Aftermovie US HipHop 10 Anos", "https://www.instagram.com/p/Dg5JnzKsUZG/", 4 / 3],
+    ["v", "shoKv", "Show da KVSH Band", "https://www.instagram.com/p/DgNiZPiJUzG/", 4 / 3],
+    ["v", "shoNog", "Aftermovie do show do Nog no Cine Joia", "https://www.instagram.com/p/DbTdpXIO5Fh/"],
+    ["v", "shoTrio", "Aftermovie do Trio Sarará 2026", "https://www.instagram.com/p/DdMQf_JhAW1/"],
+    ["v", "shoSar", "Aftermovie do Festival Sarará 2026", "https://www.instagram.com/p/Da5fMdnN-ow/", 16 / 9],
+    ["v", "shoFal", "Público na Virada das Falésias", "https://www.instagram.com/p/DczO_rKCTxE/", 16 / 9],
+    ["f", "sho9", "Show de Alee e Klisman na Autêntica", "https://www.instagram.com/p/Da_SECHCRAh/"],
+    ["f", "sho1", "Dani Black em show na Autêntica", "https://www.instagram.com/p/DgYLuejGxGh/"],
+    ["f", "sho2", "Cantora no show Maria Bonita na Cidade de Oz", "https://www.instagram.com/p/DaTrcG7iRYf/"],
+    ["f", "sho3", "Show do NaCidade, com Belo e Dilsinho", "https://www.instagram.com/p/Dak8UNhjSXW/"],
+    ["f", "sho4", "Show de Alee e Klisman na Autêntica", "https://www.instagram.com/p/Da_SECHCRAh/"],
+    ["f", "sho5", "Show do NaCidade, com Belo e Dilsinho", "https://www.instagram.com/p/Dak8UNhjSXW/"],
+    ["f", "sho6", "Retrato com luz vermelha na festa Heavy Love", "https://www.instagram.com/p/DavMBJTgLH8/"],
+    ["f", "sho7", "Dani Black com o violão no palco", "https://www.instagram.com/p/DgYLuejGxGh/"],
+    ["f", "sho8", "Público no show de Alee e Klisman", "https://www.instagram.com/p/Da_SECHCRAh/"]]],
   ["Supermercados BH", "Captação e Edição", [
     ["v", "sbhA", "Reel no hortifrúti"], ["v", "sbhB", "Reel nos corredores da loja"], ["v", "sbhC", "Bastidores da gravação"]]],
   ["Dudalina", "Captação, Edição e Fotografias", [
-    ["f", "dud1", "Modelo ajustando a gola"], ["f", "dud2", "Cabides de madeira com camisas"], ["f", "dud3", "Modelo diante das araras"], ["f", "dud4", "Manequim na vitrine"]]],
+    ["v", "dudV", "Reabertura da loja do BH Shopping", "https://www.instagram.com/p/DfAzNmqJkRD/"], ["f", "dud1", "Modelo ajustando a gola"], ["f", "dud2", "Cabides de madeira com camisas"], ["f", "dud3", "Modelo diante das araras"], ["f", "dud4", "Manequim na vitrine"]]],
   ["Xeque Mate", "Direção, Captação e Edição", [
     ["v", "xeq", "Reel da coleção Lab, Lost e Xeque Mate", "https://www.instagram.com/p/Dfm85_oJUQ-/"]]],
   ["Sebrae", "Fotografias", [
     ["f", "seb1", "Ciclista atravessando uma poça na trilha", "https://pedrada.pixieset.com/guerrilhasebraecheckinvaledoaco/f/54133759/"], ["f", "seb2", "Produtores no engenho com o sol ao fundo", "https://pedrada.pixieset.com/guerrilhasebraecheckinvaledoaco/f/54130409/"], ["f", "seb3", "Produtora mostrando dois queijos", "https://pedrada.pixieset.com/guerrilhasebraecheckinvaledoaco/f/54127167/"], ["f", "seb4", "Brinde à noite", "https://pedrada.pixieset.com/guerrilhasebraecheckinvaledoaco/f/54133069/"]]],
+  ["Brazil Classics Show", "Fotografias", [
+    ["f", "bcs1", "DeLorean com a porta aberta", "https://www.instagram.com/p/DbYrD46ic-I/"],
+    ["f", "bcs2", "Detalhe de uma Ferrari vermelha", "https://www.instagram.com/p/DbYrD46ic-I/"],
+    ["f", "bcs3", "Público diante de carros antigos", "https://www.instagram.com/p/DbYrD46ic-I/"],
+    ["f", "bcs4", "Motor e roda de um esportivo vermelho", "https://www.instagram.com/p/DbYrD46ic-I/"]]],
+  ["Maratona Oficial de BH", "Fotografias", [
+    ["f", "mar1", "Corredora comemorando na ponte à noite", "https://www.instagram.com/p/DbJFIjcDnhr/"],
+    ["f", "mar2", "Atleta conferindo o relógio", "https://www.instagram.com/p/DbJFIjcDnhr/"],
+    ["f", "mar3", "Corredor visto de cima", "https://www.instagram.com/p/DbJFIjcDnhr/"],
+    ["f", "mar4", "Corredor diante do público", "https://www.instagram.com/p/DbJFIjcDnhr/"]]]
 ];
 const $ = id => document.getElementById(id);
-const razao = t => t === "f" ? 2 / 3 : 9 / 16;
+const longo = n => n.length > 16 ? "longo" : ""; // nomes compridos ficam menores, para caber em uma linha
+const razao = (t, a) => a || (t === "f" ? 2 / 3 : 9 / 16); // a = proporção dos vídeos deitados
 $("word").innerHTML = [..."PEDRADA"].map((c, i) => `<b style="--d:${i}">${c}</b>`).join("") + '<i class="dot"></i>';
 
 const nomes = $("names"), wall = $("wall"), atual = $("atual");
@@ -249,9 +292,9 @@ function pintar(c, i) { // i: 0 = pedra, 1 = capacete
   PIXEL[i].forEach((row, y) => [...row].forEach((k, n) => { if (CORES[k]) { x.fillStyle = CORES[k]; x.fillRect(n, y + 1, 1, 1); } }));
 }
 
-const obra = (m, [t, arq, desc, link]) => t === "x"
+const obra = (m, [t, arq, desc, link, prop]) => t === "x"
   ? `<div class="work soon" data-m="${m}"><div class="pic" style="--a:${2 / 3}"><div class="obra" aria-hidden="true"><canvas></canvas><canvas></canvas></div>Site em construção</div><div class="tag"><b>${marcas[m][0]}</b>Em breve</div></div>`
-  : `<a class="work" data-m="${m}" href="${link || PERFIL}" target="_blank" rel="noopener" aria-label="${marcas[m][0]}: ${desc}, ver no ${(link || PERFIL).includes("pixieset") ? "Pixieset" : "Instagram"}"><div class="pic" style="--a:${razao(t)}">${t === "v"
+  : `<a class="work" data-m="${m}" href="${link || PERFIL}" target="_blank" rel="noopener" aria-label="${marcas[m][0]}: ${desc}, ver no ${(link || PERFIL).includes("pixieset") ? "Pixieset" : "Instagram"}"><div class="pic" style="--a:${razao(t, prop)}">${t === "v"
     ? `<video src="media/${arq}.mp4" poster="media/${arq}.jpg" muted loop playsinline preload="none"></video>`
     : `<img src="media/${arq}.jpg" alt="" loading="lazy">`}</div><div class="tag"><b>${marcas[m][0]}</b>${t === "v" ? "Vídeo" : "Foto"}</div></a>`;
 
@@ -264,7 +307,7 @@ function acender(m) {
   nomes.classList.toggle("busy", m !== null);
   [...nomes.children].forEach(b => b.classList.toggle("lit", m !== null && b.dataset.m === String(m)));
   wall.querySelectorAll(".work").forEach(w => w.classList.toggle("lit", w.dataset.m === String(m)));
-  atual.innerHTML = `<span><b>${m === null ? "Todas" : marcas[m][0]}</b>${m === null ? "" : `<small>${marcas[m][1]}</small>`}</span><i>Marcas</i>`;
+  atual.innerHTML = `<span><b class="${m === null ? "" : longo(marcas[m][0])}">${m === null ? "Todas" : marcas[m][0]}</b>${m === null ? "" : `<small>${marcas[m][1]}</small>`}</span><i>Marcas</i>`;
 }
 // No celular: abre e fecha a lista de marcas pela barra fixa. A altura reservada evita que a página pule.
 function abrir(sim) {
@@ -300,8 +343,8 @@ function montar() {
   acender(marca);
 }
 // arquivo, estilo (mono = silhueta branca em repouso; fixo = branco sempre, porque a cor original some no preto)
-const logos = [["bmw.svg", ""], ["bauducco.svg", "mono"], ["multiplan.png", "mono fixo"], ["bh.png", ""], ["dudalina.svg", "mono fixo"], ["xeque.png", ""], ["sebrae.svg", "mono"]];
-nomes.innerHTML = marcas.map((m, i) => `<button type="button" data-m="${i}" class="${logos[i][1]}"><img src="logos/${logos[i][0]}" alt=""><span>${m[0]}<small>${m[1]}</small></span></button>`).join("") + '<button type="button" data-m="null">Ver todas</button>';
+const logos = [["bmw.svg", ""], ["bauducco.svg", "mono"], ["multiplan.png", "mono fixo"], null, ["bh.png", ""], ["dudalina.svg", "mono fixo"], ["xeque.png", ""], ["sebrae.svg", "mono"], ["bcs.png", ""], ["mobh.png", "mono fixo"]];
+nomes.innerHTML = marcas.map((m, i) => `<button type="button" data-m="${i}" class="${logos[i]?.[1] ?? ""}">${logos[i] ? `<img src="logos/${logos[i][0]}" alt="">` : ""}<span><b class="${longo(m[0])}">${m[0]}</b><small>${m[1]}</small></span></button>`).join("") + '<button type="button" data-m="null">Ver todas</button>';
 nomes.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   marca = b.dataset.m === "null" || b.dataset.m === String(marca) ? null : Number(b.dataset.m);
