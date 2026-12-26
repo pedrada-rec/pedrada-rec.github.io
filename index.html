@@ -88,7 +88,17 @@
   .tag b { font: 800 clamp(13px, 1.15vw, 18px)/1.1 var(--display); font-stretch: 125%; text-transform: uppercase; }
   .work.lit { background: var(--field); color: #fff; }
   .work:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-  .soon .pic { display: grid; place-items: center; padding: 12px; text-align: center; font-size: 16px; border: 2px dashed rgba(238, 235, 228, .4); border-bottom: 0; }
+  .soon .pic { display: grid; place-content: center; justify-items: center; gap: 18px; padding: 12px; background: #191918; text-align: center; font-size: 16px; border: 2px dashed rgba(238, 235, 228, .4); border-bottom: 0; }
+  /* Site em construção: o capacete cai na pedra, ela treme e solta poeira. */
+  .obra { position: relative; width: clamp(84px, 9vw, 130px); aspect-ratio: 1; }
+  .obra canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; transform-origin: bottom; animation: treme 4s var(--t, 0s) infinite; }
+  .obra canvas + canvas { animation-name: cai; }
+  .col:nth-child(2) .obra { --t: -2s; }
+  .obra::before, .obra::after { content: ""; position: absolute; bottom: 0; width: 6.25%; aspect-ratio: 1; background: #a8a69e; box-shadow: 0 -8px #6b6963; opacity: 0; animation: poeira 4s steps(5) var(--t, 0s) infinite; }
+  .obra::before { left: 0; --p: -260%; } .obra::after { right: 0; --p: 260%; }
+  @keyframes cai { 0%, 10% { transform: translateY(-75%); animation-timing-function: steps(6); } 24% { transform: none; animation-timing-function: steps(2); } 28% { transform: translateY(-8%); animation-timing-function: steps(2); } 32%, 88% { transform: none; animation-timing-function: steps(6); } 100% { transform: translateY(-75%); } }
+  @keyframes treme { 0%, 24%, 32%, 100% { transform: none; } 26% { transform: scale(1.05, .92); } 29% { transform: scale(.98, 1.03); } }
+  @keyframes poeira { 0%, 23% { opacity: 0; transform: none; } 24% { opacity: 1; transform: none; } 38%, 100% { opacity: 0; transform: translate(var(--p), -120%); } }
 
   #sobre { background: var(--fg); color: var(--bg); padding: clamp(72px, 10vw, 150px) var(--side); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 80px); align-items: end; }
   #sobre div { display: grid; gap: 18px; }
@@ -213,8 +223,17 @@ const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const toque = matchMedia("(hover: none)").matches || innerWidth <= 760;
 let marca = null, colunas = 0;
 
+// Pedra e capacete em pixel art, os mesmos do app
+const CORES = { D: "#33332f", S: "#6b6963", M: "#a8a69e", L: "#eeebe4", W: "#ffffff", R: "#e10600", r: "#9e0500" };
+const PIXEL = [["","","","","......DDDDD.....","....DDLLLLMDD...","...DLLLLLLMMMD..","..DLLWLLLMMMMMD.","..DLLLLLMMMMMMD.",".DLLLLLMMMMMMMSD",".DLLLLMMMMMMMSSD",".DMLLMMMMMMMSSSD","DMMMMMMMMMMSSSSD","DSSSSSSSSSSSSSSD",".DDDDDDDDDDDDDD."], ["",".....DDDDDDD....","...DDRRRRRRRDD..","..DRRWRRRRRRrrD.","..DRRRRRRRRRrrD.",".DDDDDDDDDDDDDDD"]];
+function pintar(c, i) { // i: 0 = pedra, 1 = capacete
+  const x = c.getContext("2d");
+  c.width = c.height = 16;
+  PIXEL[i].forEach((row, y) => [...row].forEach((k, n) => { if (CORES[k]) { x.fillStyle = CORES[k]; x.fillRect(n, y + 1, 1, 1); } }));
+}
+
 const obra = (m, [t, arq, desc, link]) => t === "x"
-  ? `<div class="work soon" data-m="${m}"><div class="pic" style="--a:${2 / 3}">O trabalho entra aqui</div><div class="tag"><b>${marcas[m][0]}</b>Em breve</div></div>`
+  ? `<div class="work soon" data-m="${m}"><div class="pic" style="--a:${2 / 3}"><div class="obra" aria-hidden="true"><canvas></canvas><canvas></canvas></div>Site em construção</div><div class="tag"><b>${marcas[m][0]}</b>Em breve</div></div>`
   : `<a class="work" data-m="${m}" href="${link || PERFIL}" target="_blank" rel="noopener" aria-label="${marcas[m][0]}: ${desc}, ver no Instagram"><div class="pic" style="--a:${razao(t)}">${t === "v"
     ? `<video src="media/${arq}.mp4" poster="media/${arq}.jpg" muted loop playsinline preload="none"></video>`
     : `<img src="media/${arq}.jpg" alt="" loading="lazy">`}</div><div class="tag"><b>${marcas[m][0]}</b>${t === "v" ? "Vídeo" : "Foto"}</div></a>`;
@@ -241,6 +260,7 @@ function montar() {
   }
   wall.innerHTML = Array.from({ length: colunas }, (_, c) => `<div class="col">${lista.filter((_, i) => i % colunas === c).join("")}</div>`).join("");
   wall.querySelectorAll("video").forEach(v => naTela.observe(v));
+  wall.querySelectorAll(".obra").forEach(o => [...o.children].forEach(pintar));
   [...nomes.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === String(marca))));
   acender(marca);
 }
@@ -278,13 +298,7 @@ addEventListener("resize", () => { if ((marca === null && innerWidth > 1100 ? 3 
 montar();
 if (!toque) acender(0); // começa com uma marca acesa, para mostrar como funciona
 
-// Pedra e capacete em pixel art, os mesmos do app
-const CORES = { D: "#33332f", S: "#6b6963", M: "#a8a69e", L: "#eeebe4", W: "#ffffff", R: "#e10600", r: "#9e0500" };
-[["","","","","......DDDDD.....","....DDLLLLMDD...","...DLLLLLLMMMD..","..DLLWLLLMMMMMD.","..DLLLLLMMMMMMD.",".DLLLLLMMMMMMMSD",".DLLLLMMMMMMMSSD",".DMLLMMMMMMMSSSD","DMMMMMMMMMMSSSSD","DSSSSSSSSSSSSSSD",".DDDDDDDDDDDDDD."], ["",".....DDDDDDD....","...DDRRRRRRRDD..","..DRRWRRRRRRrrD.","..DRRRRRRRRRrrD.",".DDDDDDDDDDDDDDD"]].forEach((g, i) => {
-  const c = $("stone").children[i], x = c.getContext("2d");
-  c.width = c.height = 16;
-  g.forEach((row, y) => [...row].forEach((k, n) => { if (CORES[k]) { x.fillStyle = CORES[k]; x.fillRect(n, y + 1, 1, 1); } }));
-});
+[...$("stone").children].forEach(pintar);
 }
 </script>
 </body>
