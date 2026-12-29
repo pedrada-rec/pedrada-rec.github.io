@@ -83,6 +83,11 @@
   #names .mono img { filter: brightness(0) invert(1) blur(3.5px); }
   #names .lit img { filter: blur(3.5px); opacity: .8; }
   #names .lit.fixo img { filter: brightness(0) invert(1) blur(3.5px); opacity: .45; }
+  /* Making of não é marca: o .REC faz o papel do logo, com o ponto piscando como câmera gravando. */
+  #names em { position: absolute; right: 0; top: 50%; display: flex; align-items: center; gap: .16em; width: 170px; justify-content: center; font-size: 44px; font-style: normal; line-height: 1; color: rgba(238, 235, 228, .32); transform: translateY(-50%); filter: blur(3px); transition: color .2s; }
+  #names em i { width: .42em; height: .42em; background: var(--red); animation: rec 1.2s steps(1) infinite; }
+  #names .lit em { color: rgba(238, 235, 228, .6); }
+  @keyframes rec { 50% { opacity: 0; } }
   #names button[data-m]:not([data-m="null"])::after { display: none; }
   #lista { display: contents; }
   #atual { display: none; }
@@ -147,6 +152,7 @@
     #names .longo { font-size: 1em; white-space: normal; }
     #atual .longo { font-size: 11.5px; }
     #names img { right: 6px; width: 84px; height: 40px; }
+    #names em { right: 6px; width: 84px; font-size: 24px; }
     #names.aberta { position: fixed; inset: calc(56px + env(safe-area-inset-top, 0px)) 0 auto; z-index: 5; padding: 12px var(--side) 20px; background: var(--bg); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .6); clip-path: inset(0 0 -100vmax); }
     #atual { all: unset; box-sizing: border-box; position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100vw; height: calc(56px + env(safe-area-inset-top, 0px)); margin: 0 calc(-1 * var(--side)) 8px; padding: env(safe-area-inset-top, 0px) var(--side) 0; background: var(--bg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
     #atual:disabled { cursor: default; }
@@ -263,6 +269,10 @@ const marcas = [
     ["f", "sho8", "Público no show de Alee e Klisman", "https://www.instagram.com/p/Da_SECHCRAh/"]]],
   ["Supermercados BH", "Captação e Edição", [
     ["v", "sbhA", "Reel no hortifrúti"], ["v", "sbhB", "Reel nos corredores da loja"], ["v", "sbhC", "Bastidores da gravação"]]],
+  ["Making of", "Captação e Edição", [
+    ["v", "makBra", "Making of da campanha Bradesco b.ia 10 anos", "https://www.instagram.com/p/Dgh-dgksQdg/", 16 / 9],
+    ["v", "makRey", "Making of da campanha de 35 anos do Shopping Del Rey", "https://www.instagram.com/p/DeMo-fwMmQm/", 16 / 9],
+    ["v", "makSec", "Making of da campanha Cemitério de Mulheres, contra o feminicídio", "https://www.instagram.com/p/DhibVKRvPcg/", 16 / 9]]],
   ["Dudalina", "Captação, Edição e Fotografias", [
     ["v", "dudV", "Reabertura da loja do BH Shopping", "https://www.instagram.com/p/DfAzNmqJkRD/"], ["f", "dud1", "Modelo ajustando a gola"], ["f", "dud2", "Cabides de madeira com camisas"], ["f", "dud3", "Modelo diante das araras"], ["f", "dud4", "Manequim na vitrine"]]],
   ["Xeque Mate", "Direção, Captação e Edição", [
@@ -351,9 +361,9 @@ function montar() {
   [...nomes.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === String(marca))));
   acender(marca);
 }
-// arquivo, estilo (mono = silhueta branca em repouso; fixo = branco sempre, porque a cor original some no preto)
-const logos = [["bmw.svg", ""], ["bauducco.svg", "mono"], ["multiplan.png", "mono fixo"], null, ["bh.png", ""], ["dudalina.svg", "mono fixo"], ["xeque.png", ""], ["sebrae.svg", "mono"], ["bcs.png", ""], ["mobh.png", "mono fixo"]];
-nomes.innerHTML = marcas.map((m, i) => `<button type="button" data-m="${i}" class="${logos[i]?.[1] ?? ""}">${logos[i] ? `<img src="logos/${logos[i][0]}" alt="">` : ""}<span><b class="${longo(m[0])}">${m[0]}</b><small>${m[1]}</small></span></button>`).join("") + '<button type="button" data-m="null">Ver todas</button>';
+// arquivo (vazio = .REC com o ponto piscando), estilo (mono = silhueta branca em repouso; fixo = branco sempre, porque a cor original some no preto)
+const logos = [["bmw.svg", ""], ["bauducco.svg", "mono"], ["multiplan.png", "mono fixo"], null, ["bh.png", ""], ["", "rec"], ["dudalina.svg", "mono fixo"], ["xeque.png", ""], ["sebrae.svg", "mono"], ["bcs.png", ""], ["mobh.png", "mono fixo"]];
+nomes.innerHTML = marcas.map((m, i) => `<button type="button" data-m="${i}" class="${logos[i]?.[1] ?? ""}">${!logos[i] ? "" : logos[i][0] ? `<img src="logos/${logos[i][0]}" alt="">` : '<em aria-hidden="true"><i></i>REC</em>'}<span><b class="${longo(m[0])}">${m[0]}</b><small>${m[1]}</small></span></button>`).join("") + '<button type="button" data-m="null">Ver todas</button>';
 nomes.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   marca = b.dataset.m === "null" || b.dataset.m === String(marca) ? null : Number(b.dataset.m);
