@@ -58,47 +58,56 @@
   @keyframes rise { from { transform: translateY(102%); } }
 
   /* Reel de fundo, em tela cheia, que escurece até emendar no mosaico */
-  #reel { position: relative; height: 100vh; height: 100svh; min-height: 440px; margin-bottom: clamp(32px, 4vw, 56px); overflow: hidden; background: #000; }
+  #reel { position: relative; height: calc(100vh - 160px); height: calc(100svh - 160px); min-height: 440px; overflow: hidden; background: #000; }
   #reel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   #reel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, #0b0b0b 0, rgba(11, 11, 11, .72) 18%, rgba(11, 11, 11, .12) 48%, rgba(11, 11, 11, .25) 100%); }
   #reel .head { position: absolute; z-index: 1; inset: auto 0 0; }
   #reel h2 { font-size: clamp(28px, 8.4vw, 120px); }
   .head { display: grid; gap: 18px; padding: 0 var(--side) clamp(32px, 4vw, 56px); }
-  /* Marcas fixas ao lado, mosaico em preto e branco: a cor liga o nome ao trabalho. */
-  .wall { display: grid; grid-template-columns: 27vw minmax(0, 1fr); gap: 3vw; padding: 0 var(--side) clamp(40px, 4vw, 64px); align-items: start; }
+  /* Timeline no estilo do DaVinci: régua com timecode, cada marca é um clipe e a agulha fica parada no meio.
+     O que já passou pela agulha fica na cor da marca; o que ainda vem, em cinza. */
+  #fita { --slot: 300px; --regua: 30px; --clipe: 92px; --onda: 26px; --alto: calc(var(--regua) + var(--clipe) + var(--onda) + 12px); position: relative; height: var(--alto); margin-bottom: clamp(32px, 4vw, 56px); background: #1c1c1c; border-top: 1px solid #000; overflow: clip; }
+  #fita .pista { position: absolute; inset: 0; overflow: clip; }
+  #fita .tocado { right: 50%; background: #1c1c1c; pointer-events: none; }
+  #fita .trilho { position: absolute; top: 0; left: 0; display: flex; will-change: transform; }
+  #fita .clipe { width: var(--slot); flex: none; }
+  #fita time { display: block; height: var(--regua); padding: 5px 0 0 7px; border-left: 1px solid #6d6d6d; font-size: 12px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; color: #a9a9a9; background: repeating-linear-gradient(90deg, #555 0 1px, transparent 1px calc(var(--slot) / 24)) 0 100% / 100% 6px no-repeat, linear-gradient(90deg, transparent calc(50% - 1px), #6d6d6d 0 50%, transparent 0) 0 100% / 100% 12px no-repeat #161616; }
+  #fita button, #fita .capa { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: calc(100% - 2px); height: var(--clipe); margin-top: 4px; background: #2b2b2b; border-radius: 3px 3px 0 0; }
+  #fita button:hover { background: #333; }
+  #fita button:hover img { opacity: .75; }
+  #fita button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  #fita svg { display: block; width: calc(100% - 2px); height: var(--onda); margin-top: 1px; background: #242424; border-radius: 0 0 3px 3px; color: #5b5b5b; }
+  #fita .tocado .capa { background: #353535; }
+  #fita .tocado svg { background: #2d2d2d; color: #a3a099; }
+  #fita img { width: 180px; height: 58px; object-fit: contain; filter: brightness(0) invert(1); opacity: .4; }
+  #fita .cheia img { filter: grayscale(1) brightness(1.35); }
+  #fita .tocado img { filter: none; opacity: 1; }
+  #fita .tocado .fixo img { filter: brightness(0) invert(1); }
+  #fita .agulha { position: absolute; z-index: 2; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #e8402f; pointer-events: none; }
+  #fita .agulha::before { content: ""; position: absolute; top: 0; left: 50%; width: 18px; height: 17px; transform: translateX(-50%); background: inherit; clip-path: polygon(0 0, 100% 0, 100% 52%, 50% 100%, 0 52%); }
+  .wall { padding: 0 var(--side) clamp(40px, 4vw, 64px); }
+  /* Só aparece com uma marca escolhida */
+  #escolha { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; font: 800 clamp(20px, 2.4vw, 36px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; }
+  #escolha small { display: block; margin-top: 10px; font: 500 clamp(14px, 1.1vw, 17px)/1.3 Inter, sans-serif; font-stretch: normal; text-transform: none; letter-spacing: 0; }
+  #escolha[hidden] { display: none; }
+  #escolha button { all: unset; box-sizing: border-box; cursor: pointer; flex: none; min-height: 44px; display: flex; align-items: center; padding: 0 18px; border: 1px solid rgba(238, 235, 228, .4); border-radius: 99px; font: 500 15px/1 Inter, sans-serif; text-transform: none; }
+  #escolha button:hover { background: rgba(238, 235, 228, .12); }
+  #outras { display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center; margin-top: 40px; }
+  #outras button { all: unset; cursor: pointer; color: var(--fg); min-height: 44px; display: flex; align-items: center; font: 800 15px/1.2 var(--display); font-stretch: 125%; text-transform: uppercase; }
+  #outras button:hover, #outras [aria-pressed="true"] { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  #outras button:focus-visible, #escolha button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  /* Making of não é marca: o ponto vermelho pisca como câmera gravando. */
+  #outras i { width: .7em; height: .7em; margin-right: .5em; background: var(--red); animation: rec 1.2s steps(1) infinite; }
+  @keyframes rec { 50% { opacity: .15; } }
   .more { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px 28px; padding: 0 var(--side) clamp(72px, 8vw, 120px); }
-  #names { position: sticky; top: 28px; display: grid; }
-  #names button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; min-height: clamp(54px, 8.4vh, 80px); border-top: 1px solid rgba(238, 235, 228, .22); font: 800 clamp(13px, 1.75vw, 34px)/1 var(--display); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.01em; white-space: normal; }
-  #names button::after { content: ""; width: .5em; height: .5em; margin-left: .35em; background: var(--red); transform: scale(0); transition: transform .2s steps(4); }
-  #names .lit::after { transform: none; }
-  #names b { font-weight: inherit; }
-  #names .longo, #atual .longo { font-size: .8em; white-space: nowrap; }
-  #names button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-  #names.busy button:not(.lit) { color: #a3a099; }
-  /* Nome na frente, logo oficial desfocado atrás: cinza em repouso, na cor da marca quando acende. */
-  #names button { position: relative; overflow: hidden; }
-  #names span { position: relative; z-index: 1; text-shadow: 0 0 10px rgba(11, 11, 11, .75); }
-  #names small { display: block; margin-top: 7px; font: 500 13px/1.2 Inter, sans-serif; font-stretch: normal; text-transform: none; letter-spacing: 0; }
-  #names img { position: absolute; right: 0; top: 50%; width: 170px; height: 60px; object-fit: contain; transform: translateY(-50%); filter: grayscale(1) blur(3.5px); opacity: .32; transition: opacity .2s; }
-  #names .mono img { filter: brightness(0) invert(1) blur(3.5px); }
-  #names .lit img { filter: blur(3.5px); opacity: .8; }
-  #names .lit.fixo img { filter: brightness(0) invert(1) blur(3.5px); opacity: .45; }
-  /* Making of não é marca: o .REC faz o papel do logo, com o ponto piscando como câmera gravando. */
-  #names em { position: absolute; right: 0; top: 50%; display: flex; align-items: center; gap: .16em; width: 170px; justify-content: center; font-size: 44px; font-style: normal; line-height: 1; color: rgba(238, 235, 228, .32); transform: translateY(-50%); filter: blur(3px); transition: color .2s; }
-  #names em i { width: .42em; height: .42em; background: var(--red); animation: rec 1.2s steps(1) infinite; }
-  #names .lit em { color: rgba(238, 235, 228, .6); }
-  @keyframes rec { 50% { opacity: 0; } }
-  #names button[data-m]:not([data-m="null"])::after { display: none; }
-  #lista { display: contents; }
-  #atual { display: none; }
-  #wall { display: flex; gap: 12px; align-items: flex-start; }
-  .col { flex: 1; display: grid; gap: 12px; }
-  .col:nth-child(even) { margin-top: 6vw; }
-  .work { display: block; color: var(--fg); text-decoration: none; background: #191918; }
-  .pic { aspect-ratio: var(--a); overflow: hidden; }
+  #wall { position: relative; --vao: 12px; } /* arrumar() posiciona os trabalhos */
+  .work { position: absolute; display: block; color: var(--fg); text-decoration: none; background: #191918; }
+  .pic { width: 100%; aspect-ratio: var(--a); overflow: hidden; }
   .pic img, .pic video { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) brightness(.8); transition: filter .25s; }
   .work.lit .pic > * { filter: none; }
-  .tag { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; align-items: center; padding: 12px 14px; font-size: 14px; }
+  .tag { display: grid; grid-template-columns: minmax(min-content, 1fr) auto; gap: 6px 10px; align-items: center; padding: 14px 14px 15px; font-size: 14px; line-height: 1.3; }
+  .tag small { grid-column: 1 / -1; font-size: 13px; line-height: 1.3; color: rgba(238, 235, 228, .72); }
+  .lit .tag small { color: #fff; }
   .tag b { font: 800 clamp(13px, 1.15vw, 18px)/1.1 var(--display); font-stretch: 125%; text-transform: uppercase; }
   .work.lit { background: var(--field); color: #fff; }
   .work:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
@@ -107,7 +116,6 @@
   .obra { position: relative; width: clamp(84px, 9vw, 130px); aspect-ratio: 1; }
   .obra canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; transform-origin: bottom; animation: treme 4s var(--t, 0s) infinite; }
   .obra canvas + canvas { animation-name: cai; }
-  .col:nth-child(2) .obra { --t: -2s; }
   .obra::before, .obra::after { content: ""; position: absolute; bottom: 0; width: 6.25%; aspect-ratio: 1; background: #a8a69e; box-shadow: 0 -8px #6b6963; opacity: 0; animation: poeira 4s steps(5) var(--t, 0s) infinite; }
   .obra::before { left: 0; --p: -260%; } .obra::after { right: 0; --p: 260%; }
   @keyframes cai { 0%, 10% { transform: translateY(-75%); animation-timing-function: steps(6); } 24% { transform: none; animation-timing-function: steps(2); } 28% { transform: translateY(-8%); animation-timing-function: steps(2); } 32%, 88% { transform: none; animation-timing-function: steps(6); } 100% { transform: translateY(-75%); } }
@@ -142,30 +150,17 @@
     h1 { grid-area: 2 / 1; align-self: end; }
     #face { position: relative; right: auto; grid-area: 2 / 1; align-self: end; justify-self: center; width: 112vw; margin: -24px -30vw 0; overflow: hidden; }
     .logo { font-size: 17px !important; }
-    .wall { display: block; }
-    /* As marcas todas à vista, em duas colunas. Abaixo, a barra #atual diz a marca e a função; ao descer, ela gruda no topo e reabre a lista. */
-    #lista { display: block; margin-bottom: 8px; }
-    #names { position: static; grid-template-columns: 1fr 1fr; gap: 8px; }
-    #names button { min-height: 58px; padding: 0 12px; border: 1px solid rgba(238, 235, 228, .22); font-size: clamp(10px, 3.1vw, 15px); line-height: 1.15; white-space: normal; }
-    #names button.lit { border-color: var(--red); }
-    #names small, #names button::after { display: none; }
-    #names .longo { font-size: 1em; white-space: normal; }
-    #atual .longo { font-size: 11.5px; }
-    #names img { right: 6px; width: 84px; height: 40px; }
-    #names em { right: 6px; width: 84px; font-size: 24px; }
-    #names.aberta { position: fixed; inset: calc(56px + env(safe-area-inset-top, 0px)) 0 auto; z-index: 5; padding: 12px var(--side) 20px; background: var(--bg); box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .6); clip-path: inset(0 0 -100vmax); }
-    #atual { all: unset; box-sizing: border-box; position: sticky; top: 0; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100vw; height: calc(56px + env(safe-area-inset-top, 0px)); margin: 0 calc(-1 * var(--side)) 8px; padding: env(safe-area-inset-top, 0px) var(--side) 0; background: var(--bg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    #atual:disabled { cursor: default; }
-    #atual:disabled i { visibility: hidden; }
-    #atual:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-    #atual b { display: block; font: 800 15px/1.1 var(--display); font-stretch: 125%; text-transform: uppercase; }
-    #atual small { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.2; }
-    #atual i { flex: none; display: flex; align-items: center; gap: 7px; padding: 9px 11px; border: 1px solid rgba(238, 235, 228, .4); border-radius: 99px; font: 600 14px/1 Inter, sans-serif; }
-    #atual i::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-    #atual[aria-expanded="true"] i::after { margin-top: 4px; transform: rotate(225deg); }
-    #wall, .col { gap: 8px; }
-    .tag { padding: 9px 8px; font-size: 13px; }
-    .tag b { font-size: 12px; letter-spacing: -.02em; }
+    #reel { height: calc(100vh - 118px); height: calc(100svh - 118px); } /* a tela menos a timeline */
+    #fita { --slot: 180px; --regua: 24px; --clipe: 64px; --onda: 18px; }
+    #fita img { width: 118px; height: 40px; }
+    #fita time { font-size: 10px; }
+    #outras { gap: 0 20px; margin-top: 24px; font-size: 14px; }
+    #outras button { font-size: 12px; }
+    #escolha { margin-bottom: 14px; }
+    #wall { --vao: 8px; }
+    .tag { gap: 5px 4px; padding: 10px 8px 11px; font-size: 11px; }
+    .tag small { font-size: 11px; }
+    .tag b { font-size: clamp(8.5px, 2.5vw, 14px); letter-spacing: -.03em; }
     #sobre, #capacete { grid-template-columns: minmax(0, 1fr); }
     .stone { order: -1; width: 58%; justify-self: start; }
     .links { grid-template-columns: minmax(0, 1fr); }
@@ -192,7 +187,8 @@
 <main>
   <section id="trabalhos">
     <div id="reel"><video muted loop playsinline preload="none" aria-hidden="true"></video><div class="head"><h2>Em destaque<i class="dot"></i></h2><p>Escolha uma marca para ver só os trabalhos dela.</p></div></div>
-    <div class="wall"><div id="lista"><div id="names" role="group" aria-label="Marcas"></div></div><button id="atual" type="button" aria-expanded="false" aria-controls="names"></button><div id="wall"></div></div>
+    <div id="fita" role="group" aria-label="Marcas"></div>
+    <div class="wall"><div id="escolha" hidden><span></span><button type="button">Ver todas</button></div><div id="wall"></div><div id="outras" role="group" aria-label="Todas as marcas e projetos"></div></div>
     <div class="more"><p>Aqui estão apenas os destaques, o restante está no Instagram.</p><a class="btn" href="https://www.instagram.com/pedrada.rec/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>Ver todos os trabalhos</a></div>
   </section>
 
@@ -216,7 +212,7 @@
 </main>
 
 <section id="contato">
-  <h2>Bora gravar<i class="dot"></i></h2>
+  <h2>Bora criar<i class="dot"></i></h2>
   <div class="links">
     <a href="https://wa.me/5531984540324?text=Oi%20Pedro%2C%20vi%20o%20seu%20site%20e%20queria%20conversar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span><b>WhatsApp</b>Pedir um orçamento</span></a>
     <a href="https://www.instagram.com/pedrada.rec/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg><span><b>Instagram</b>@pedrada.rec</span></a>
@@ -291,14 +287,13 @@ const marcas = [
     ["f", "mar4", "Corredor diante do público", "https://www.instagram.com/p/DbJFIjcDnhr/"]]]
 ];
 const $ = id => document.getElementById(id);
-const longo = n => n.length > 16 ? "longo" : ""; // nomes compridos ficam menores, para caber em uma linha
 const razao = (t, a) => a || (t === "f" ? 2 / 3 : 9 / 16); // a = proporção dos vídeos deitados
 $("word").innerHTML = [..."PEDRADA"].map((c, i) => `<b style="--d:${i}">${c}</b>`).join("") + '<i class="dot"></i>';
 
-const nomes = $("names"), wall = $("wall"), atual = $("atual");
+const fita = $("fita"), wall = $("wall"), outras = $("outras"), escolha = $("escolha");
 const parado = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const toque = matchMedia("(hover: none)").matches || innerWidth <= 760;
-let marca = null, colunas = 0;
+let marca = null, acesa = null, colunas = 0;
 const reel = document.querySelector("#reel video"), versao = innerWidth <= 760 ? "reel-cel" : "reel"; // celular tem a versão em pé
 reel.poster = `media/${versao}.jpg`; reel.src = `media/${versao}.mp4`;
 
@@ -312,88 +307,163 @@ function pintar(c, i) { // i: 0 = pedra, 1 = capacete
 }
 
 const obra = (m, [t, arq, desc, link, prop]) => t === "x"
-  ? `<div class="work soon" data-m="${m}"><div class="pic" style="--a:${2 / 3}"><div class="obra" aria-hidden="true"><canvas></canvas><canvas></canvas></div>Site em construção</div><div class="tag"><b>${marcas[m][0]}</b>Em breve</div></div>`
+  ? `<div class="work soon" data-m="${m}"><div class="pic" style="--a:${2 / 3}"><div class="obra" aria-hidden="true"><canvas></canvas><canvas></canvas></div>Site em construção</div><div class="tag"><b>${marcas[m][0]}</b>Em breve<small>${marcas[m][1]}</small></div></div>`
   : `<a class="work" data-m="${m}" href="${link || PERFIL}" target="_blank" rel="noopener" aria-label="${marcas[m][0]}: ${desc}, ver no ${(link || PERFIL).includes("pixieset") ? "Pixieset" : "Instagram"}"><div class="pic" style="--a:${razao(t, prop)}">${t === "v"
     ? `<video src="media/${arq}.mp4" poster="media/${arq}.jpg" muted loop playsinline preload="none"></video>`
-    : `<img src="media/${arq}.jpg" alt="" loading="lazy">`}</div><div class="tag"><b>${marcas[m][0]}</b>${t === "v" ? "Vídeo" : "Foto"}</div></a>`;
+    : `<img src="media/${arq}.jpg" alt="" loading="lazy">`}</div><div class="tag"><b>${marcas[m][0]}</b>${t === "v" ? "Vídeo" : "Foto"}<small>${marcas[m][1]}</small></div></a>`;
 
 const naTela = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting && !parado) e.target.play().catch(() => {}); else e.target.pause();
 }), { threshold: .2 });
 
-// Acende o nome e todos os trabalhos da mesma marca.
+// Acende em cores todos os trabalhos da mesma marca.
 function acender(m) {
-  nomes.classList.toggle("busy", m !== null);
-  [...nomes.children].forEach(b => b.classList.toggle("lit", m !== null && b.dataset.m === String(m)));
+  acesa = m;
   wall.querySelectorAll(".work").forEach(w => w.classList.toggle("lit", w.dataset.m === String(m)));
-  atual.innerHTML = `<span><b class="${m === null ? "" : longo(marcas[m][0])}">${m === null ? "Todas" : marcas[m][0]}</b>${m === null ? "" : `<small>${marcas[m][1]}</small>`}</span><i>Marcas</i>`;
 }
-// No celular: abre e fecha a lista de marcas pela barra fixa. A altura reservada evita que a página pule.
-function abrir(sim) {
-  $("lista").style.minHeight = sim ? $("lista").offsetHeight + "px" : "";
-  nomes.classList.toggle("aberta", sim);
-  atual.setAttribute("aria-expanded", String(sim));
+const quantas = () => innerWidth > 1100 ? 4 : innerWidth > 760 ? 3 : 2;
+// Mosaico: trabalho em pé ocupa uma coluna; deitado ocupa duas, para dar para ver.
+// Testa algumas ordens (sempre com os primeiros na frente) e fica com a que deixa menos buraco.
+function arrumar() {
+  const itens = [...wall.children], n = colunas, vao = parseFloat(getComputedStyle(wall).getPropertyValue("--vao")), cw = (wall.clientWidth - vao * (n - 1)) / n;
+  itens.forEach(w => {
+    const pic = w.firstElementChild; pic.style.height = "";
+    w.largo = parseFloat(pic.style.getPropertyValue("--a")) > 1;
+    w.style.width = (w.largo ? 2 * cw + vao : cw) + "px";
+  });
+  const alturas = new Map(itens.map(w => [w, w.offsetHeight]));
+  const degrau = itens[0].largo ? 0 : innerWidth * .06;
+  const tentar = (janela, peso) => {
+    const fim = Array.from({ length: n }, (_, c) => c >= n / 2 ? degrau : 0), ultimo = Array(n).fill(null), resta = [...itens], lugar = [], extra = new Map();
+    let buraco = 0;
+    const esticar = (c, h) => { // sobra pequena: o trabalho de cima cresce até encostar
+      const w = ultimo[c]; if (h < 1) return true;
+      if (!w || w.largo || (extra.get(w) || 0) + h > cw * .22) return false;
+      extra.set(w, (extra.get(w) || 0) + h); fim[c] += h; return true;
+    };
+    while (resta.length) {
+      const c = fim.reduce((a, y, i) => y < fim[a] - 1 ? i : a, 0); let melhor = null;
+      resta.slice(0, janela).forEach((w, k) => (w.largo ? [c - 1, c] : [c]).forEach(e => {
+        if (e < 0 || (w.largo && e + 1 >= n)) return;
+        const custo = k * .05 + (w.largo ? peso * Math.abs(fim[e] - fim[e + 1]) / cw : 0);
+        if (!melhor || custo < melhor.custo) melhor = { w, e, custo };
+      }));
+      const { w, e } = melhor;
+      if (w.largo) { const d = fim[e] - fim[e + 1]; if (!esticar(d > 0 ? e + 1 : e, Math.abs(d))) buraco += Math.abs(d); }
+      const y = w.largo ? Math.max(fim[e], fim[e + 1]) : fim[e];
+      lugar.push([w, e, y]); fim[e] = y + alturas.get(w) + vao; ultimo[e] = w;
+      if (w.largo) { fim[e + 1] = fim[e]; ultimo[e + 1] = w; }
+      resta.splice(resta.indexOf(w), 1);
+    }
+    const base = Math.max(...fim); fim.forEach((y, c) => esticar(c, base - y));
+    return { lugar, extra, base: Math.max(...fim), nota: buraco * 2 + fim.reduce((a, y) => a + base - y, 0) };
+  };
+  const { lugar, extra, base } = [3, 4, 5, 6, 8].flatMap(j => [.3, .6, 1, 2].map(p => tentar(j, p))).reduce((a, b) => b.nota < a.nota - 1 ? b : a);
+  lugar.forEach(([w, c, y]) => {
+    w.style.left = c * (cw + vao) + "px"; w.style.top = y + "px";
+    if (extra.has(w)) w.firstElementChild.style.height = w.firstElementChild.offsetHeight + extra.get(w) + "px";
+    wall.append(w); // a ordem do teclado acompanha a da tela
+  });
+  wall.style.height = base - vao + "px";
 }
-atual.addEventListener("click", () => abrir(!nomes.classList.contains("aberta")));
-addEventListener("keydown", e => { if (e.key === "Escape") abrir(false); });
-document.addEventListener("click", e => { if (nomes.classList.contains("aberta") && !e.target.closest("#names, #atual")) { e.preventDefault(); abrir(false); } }, true);
-function grudar() {
-  const solta = atual.getBoundingClientRect().top >= 1; // folga para frações de pixel
-  if (solta === atual.disabled) return;
-  atual.disabled = solta;
-  if (solta) abrir(false);
-}
-atual.disabled = true;
-addEventListener("scroll", grudar, { passive: true });
 function montar() {
-  colunas = marca === null && innerWidth > 1100 ? 3 : 2;
+  colunas = quantas();
   naTela.disconnect();
   // No geral, só os primeiros de cada marca (1 no celular, 2 no computador), por isso os melhores vêm na frente; com uma marca escolhida, todos os dela.
   const lista = [];
-  if (marca !== null) marcas[marca][2].forEach((x, i) => { if (x[0] !== "x" || !i) lista.push(obra(marca, x)); });
+  if (marca !== null) marcas[marca][2].forEach((x, i) => { if (x[0] !== "x" || !i) lista.push([marca, x]); });
   else {
-    for (let k = 0; k < (innerWidth <= 760 ? 1 : 2); k++) marcas.forEach((m, i) => { const x = m[2][k]; if (x && x[0] !== "x") lista.push(obra(i, x)); });
-    marcas.forEach((m, i) => { if (m[2][0][0] === "x") lista.push(obra(i, m[2][0])); });
+    for (let k = 0; k < (innerWidth <= 760 ? 1 : 2); k++) marcas.forEach((m, i) => { const x = m[2][k]; if (x && x[0] !== "x") lista.push([i, x]); });
+    marcas.forEach((m, i) => { if (m[2][0][0] === "x") lista.push([i, m[2][0]]); });
   }
-  wall.innerHTML = Array.from({ length: colunas }, (_, c) => `<div class="col">${lista.filter((_, i) => i % colunas === c).join("")}</div>`).join("");
+  wall.innerHTML = lista.map(([m, x]) => obra(m, x)).join("");
+  arrumar();
   document.querySelectorAll("#reel video, #wall video").forEach(v => naTela.observe(v));
   wall.querySelectorAll(".obra").forEach(o => [...o.children].forEach(pintar));
-  [...nomes.children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === String(marca))));
-  acender(marca);
+  document.querySelectorAll("#fita button, #outras button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === String(marca))));
+  escolha.hidden = marca === null;
+  if (marca !== null) escolha.firstElementChild.innerHTML = `${marcas[marca][0]}<small>${marcas[marca][1]}</small>`;
+  acender(marca ?? acesa);
 }
-// arquivo (vazio = .REC com o ponto piscando), estilo (mono = silhueta branca em repouso; fixo = branco sempre, porque a cor original some no preto)
-const logos = [["bmw.svg", ""], ["bauducco.svg", "mono"], ["multiplan.png", "mono fixo"], null, ["bh.png", ""], ["", "rec"], ["dudalina.svg", "mono fixo"], ["xeque.png", ""], ["sebrae.svg", "mono"], ["bcs.png", ""], ["mobh.png", "mono fixo"]];
-nomes.innerHTML = marcas.map((m, i) => `<button type="button" data-m="${i}" class="${logos[i]?.[1] ?? ""}">${!logos[i] ? "" : logos[i][0] ? `<img src="logos/${logos[i][0]}" alt="">` : '<em aria-hidden="true"><i></i>REC</em>'}<span><b class="${longo(m[0])}">${m[0]}</b><small>${m[1]}</small></span></button>`).join("") + '<button type="button" data-m="null">Ver todas</button>';
-nomes.addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  marca = b.dataset.m === "null" || b.dataset.m === String(marca) ? null : Number(b.dataset.m);
-  abrir(false);
+// As grandes marcas, na ordem em que passam pela agulha: nome, logo, estilo (cheia = logo com fundo; fixo = branco sempre, porque a cor original some no escuro).
+const FITA = [["BMW", "bmw.svg", "cheia"], ["Bauducco", "bauducco.svg", ""], ["Multiplan", "multiplan.png", "fixo"], ["Supermercados BH", "bh.png", "cheia"], ["Dudalina", "dudalina.svg", "fixo"], ["Sebrae", "sebrae.svg", ""], ["Xeque Mate", "xeque.png", "cheia"]]
+  .map(([nome, ...x]) => [marcas.findIndex(m => m[0] === nome), ...x]);
+const N = FITA.length, SEG = 3, VOLTAS = 2 + 2 * Math.ceil(screen.width / (180 * N)); // cada clipe dura 3 s; voltas suficientes para telas largas
+const onda = k => { let d = ""; for (let x = 0; x < 100; x++) { const a = 2 + 9 * Math.abs(Math.sin(x * .9 + k) * Math.sin(x * .23 + k * 2) * Math.cos(x * 2.7)) + 2 * Math.abs(Math.sin(x * 5.1 + k)); d += `M${x + .5} ${13 - a}V${13 + a}`; } return `<svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" stroke="currentColor" stroke-width=".7"/></svg>`; };
+const MEIO = VOLTAS / 2; // só a volta do meio entra no teclado e no leitor de tela; as outras são repetição
+const pista = tocado => `<div class="pista${tocado ? " tocado" : ""}"${tocado ? ' aria-hidden="true"' : ""}><div class="trilho">${Array.from({ length: VOLTAS * N }, (_, i) => {
+  const [m, arq, estilo] = FITA[i % N], img = `<img src="logos/${arq}" alt="${tocado ? "" : marcas[m][0]}">`;
+  return `<div class="clipe ${estilo}"${!tocado && Math.floor(i / N) !== MEIO ? ' aria-hidden="true"' : ""}><time aria-hidden="true"></time>${tocado ? `<span class="capa">${img}</span>` : `<button type="button" data-m="${m}"${Math.floor(i / N) !== MEIO ? ' tabindex="-1"' : ""}>${img}</button>`}${onda(i % N)}</div>`; }).join("")}</div></div>`;
+fita.innerHTML = pista(false) + pista(true) + '<div class="agulha"></div>';
+const trilhos = [...fita.querySelectorAll(".trilho")], dois = n => String(n).padStart(2, "0");
+let agulha = .4, volta = null, alvo = null, antes = 0, visivel = false, sobre = false, sobreObras = false, sobAgulha = -1; // agulha: posição em clipes (2,5 = meio do terceiro)
+function desenhar() {
+  const v = Math.floor(agulha / N), x = agulha - v * N, slot = trilhos[0].firstElementChild.offsetWidth;
+  trilhos.forEach(e => { e.style.transform = `translateX(${fita.clientWidth / 2 - (x + MEIO * N) * slot}px)`; });
+  if (v !== volta) {
+    volta = v;
+    trilhos.forEach(e => [...e.children].forEach((c, i) => { const s = Math.max(0, 3600 + (i + (v - MEIO) * N) * SEG); c.firstElementChild.textContent = `${dois(Math.floor(s / 3600))}:${dois(Math.floor(s / 60) % 60)}:${dois(s % 60)}:00`; }));
+  }
+  const k = Math.floor(x);
+  if (k !== sobAgulha) { sobAgulha = k; if (marca === null && !sobreObras) acender(FITA[k][0]); }
+}
+// Leva a marca até a agulha pelo caminho mais curto e estaciona nela.
+function irPara(m) {
+  const i = FITA.findIndex(f => f[0] === m); if (i < 0) { alvo = null; return; }
+  const d = ((i + .5 - agulha) % N + N) % N;
+  alvo = agulha + (d > N / 2 ? d - N : d);
+  if (parado) { agulha = alvo; desenhar(); }
+}
+function tocar(agora) {
+  if (!visivel) return;
+  const dt = Math.min(.1, (agora - antes) / 1000); antes = agora;
+  if (alvo !== null) agulha += (alvo - agulha) * (1 - Math.exp(-7 * dt));
+  else if (!sobre) agulha += dt / SEG; // tempo real: 1 s na tela = 1 s na régua; o mouse em cima pausa, para dar para clicar
+  desenhar();
+  requestAnimationFrame(tocar);
+}
+new IntersectionObserver(([e]) => {
+  const era = visivel; visivel = e.isIntersecting && !parado;
+  if (visivel && !era) { antes = performance.now(); requestAnimationFrame(tocar); }
+}).observe(fita);
+if (!toque) {
+  fita.addEventListener("pointerenter", () => { sobre = true; });
+  fita.addEventListener("pointerleave", () => { sobre = false; });
+}
+fita.addEventListener("focusin", e => { if (e.target.matches(":focus-visible")) irPara(Number(e.target.dataset.m)); });
+fita.addEventListener("focusout", () => { if (marca === null) alvo = null; });
+
+outras.innerHTML = marcas.map((m, i) => `<button type="button" data-m="${i}">${m[0] === "Making of" ? "<i></i>" : ""}${m[0]}</button>`).join("");
+
+// Escolher uma marca mostra só os trabalhos dela; clicar de novo, ou em "Ver todas", volta ao geral.
+function escolher(m) {
+  marca = m === marca ? null : m;
+  if (marca === null) alvo = null; else irPara(marca);
   montar();
-  if (marca === null && !toque) acender(0);
-  const y = wall.getBoundingClientRect().top;
-  if (innerWidth <= 760) scrollBy({ top: y - atual.offsetHeight - 8, behavior: "instant" });
-  else if (y < 0) scrollBy({ top: y - 28, behavior: "instant" });
-  grudar();
-  seguir();
-});
-// A última marca vista continua acesa, para sempre haver cor na tela.
-const olhar = e => { const x = e.target.closest("[data-m]"); if (x && x.dataset.m !== "null" && marca === null) acender(x.dataset.m); };
-[nomes, wall].forEach(el => {
-  el.addEventListener("focusin", olhar);
-  if (!toque) el.addEventListener("pointerover", olhar);
-});
-// No celular não existe mouse: acende a marca do trabalho que está no meio da tela.
+  scrollBy({ top: fita.getBoundingClientRect().top, behavior: parado ? "instant" : "smooth" }); // timeline no topo da tela, trabalhos logo abaixo
+}
+[fita, outras].forEach(el => el.addEventListener("click", e => { const b = e.target.closest("button"); if (b) escolher(Number(b.dataset.m)); }));
+escolha.lastElementChild.addEventListener("click", () => escolher(marca));
+
+const olhar = e => { const x = e.target.closest("[data-m]"); if (x && marca === null) acender(Number(x.dataset.m)); };
+wall.addEventListener("focusin", olhar);
+if (!toque) {
+  wall.addEventListener("pointerover", olhar);
+  wall.addEventListener("pointerenter", () => { sobreObras = true; });
+  wall.addEventListener("pointerleave", () => { sobreObras = false; });
+}
+// No celular não existe mouse: com a timeline fora da tela, acende a marca do trabalho que está no meio.
 function seguir() {
-  if (!toque || marca !== null) return;
+  if (!toque || marca !== null || fita.getBoundingClientRect().bottom > 0) return;
   const meio = innerHeight / 2; let perto = null, d = innerHeight / 2;
   wall.querySelectorAll(".work").forEach(w => { const r = w.getBoundingClientRect(), k = Math.abs(r.top + r.height / 2 - meio); if (k < d) { d = k; perto = w; } });
-  const m = perto && perto.dataset.m, acesa = nomes.querySelector(".lit")?.dataset.m ?? null;
-  if (m !== acesa) acender(m);
+  if (perto && Number(perto.dataset.m) !== acesa) acender(Number(perto.dataset.m));
 }
 if (toque) addEventListener("scroll", seguir, { passive: true });
-addEventListener("resize", () => { if ((marca === null && innerWidth > 1100 ? 3 : 2) !== colunas) montar(); });
+addEventListener("resize", () => { if (quantas() !== colunas) montar(); else arrumar(); desenhar(); });
+document.fonts.ready.then(arrumar);
 montar();
-if (!toque) acender(0); // começa com uma marca acesa, para mostrar como funciona
+desenhar();
 
 [...$("stone").children].forEach(pintar);
 }
