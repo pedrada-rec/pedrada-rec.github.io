@@ -92,19 +92,16 @@
   #escolha[hidden] { display: none; }
   #escolha button { all: unset; box-sizing: border-box; cursor: pointer; flex: none; min-height: 44px; display: flex; align-items: center; padding: 0 18px; border: 1px solid rgba(238, 235, 228, .4); border-radius: 99px; font: 500 15px/1 Inter, sans-serif; text-transform: none; }
   #escolha button:hover { background: rgba(238, 235, 228, .12); }
-  #outras { display: flex; flex-wrap: wrap; gap: 4px 28px; align-items: center; margin-top: 40px; }
-  #outras button { all: unset; cursor: pointer; color: var(--fg); min-height: 44px; display: flex; align-items: center; font: 800 15px/1.2 var(--display); font-stretch: 125%; text-transform: uppercase; }
+  #outras { display: flex; flex-wrap: wrap; gap: 4px clamp(28px, 2.6vw, 52px); align-items: center; }
+  #outras button { all: unset; cursor: pointer; color: var(--fg); min-height: 44px; display: flex; align-items: center; font: 800 clamp(15px, 1.5vw, 30px)/1.2 var(--display); font-stretch: 125%; text-transform: uppercase; }
   #outras button:hover, #outras [aria-pressed="true"] { text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
   #outras button:focus-visible, #escolha button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   /* Making of não é marca: o ponto vermelho pisca como câmera gravando. */
   #outras i { width: .7em; height: .7em; margin-right: .5em; background: var(--red); animation: rec 1.2s steps(1) infinite; }
   @keyframes rec { 50% { opacity: .15; } }
-  .more { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px 28px; margin-top: clamp(40px, 4vw, 64px); }
-  /* Quando sobra espaço ao lado do último trabalho, a lista de nomes e o Instagram ocupam o vazio (ver arrumar) */
-  #fim.encaixe { display: grid; align-content: space-between; margin-left: auto; }
-  #fim.encaixe #outras { margin-top: 0; gap: 6px 34px; }
-  #fim.encaixe #outras button { font-size: clamp(17px, 1.75vw, 32px); }
-  #fim.encaixe .more { justify-content: space-between; }
+  .more { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-top: clamp(28px, 3vw, 52px); }
+  /* Seção dos nomes: sempre embaixo dos trabalhos, na largura toda */
+  #fim { margin-top: clamp(48px, 5vw, 88px); padding-top: clamp(28px, 3vw, 52px); border-top: 1px solid rgba(238, 235, 228, .22); }
   #wall { position: relative; --vao: 12px; } /* arrumar() posiciona os trabalhos */
   .work { position: absolute; display: block; color: var(--fg); text-decoration: none; background: #191918; }
   .pic { width: 100%; aspect-ratio: var(--a); overflow: hidden; }
@@ -159,7 +156,7 @@
     #fita { --slot: 180px; --regua: 24px; --clipe: 64px; --onda: 18px; }
     #fita img { width: 118px; height: 40px; }
     #fita time { font-size: 10px; }
-    #outras { gap: 0 20px; margin-top: 24px; font-size: 14px; }
+    #outras { gap: 0 20px; }
     #outras button { font-size: 12px; }
     #escolha { margin-bottom: 14px; }
     #wall { --vao: 8px; }
@@ -314,7 +311,7 @@ const obra = (m, [t, arq, desc, link, prop]) => t === "x"
   ? `<div class="work soon" data-m="${m}"><div class="pic" style="--a:${2 / 3}"><div class="obra" aria-hidden="true"><canvas></canvas><canvas></canvas></div>Site em construção</div><div class="tag"><b>${marcas[m][0]}</b>Em breve<small>${marcas[m][1]}</small></div></div>`
   : `<a class="work" data-m="${m}" href="${link || PERFIL}" target="_blank" rel="noopener" aria-label="${marcas[m][0]}: ${desc}, ver no ${(link || PERFIL).includes("pixieset") ? "Pixieset" : "Instagram"}"><div class="pic" style="--a:${razao(t, prop)}">${t === "v"
     ? `<video src="media/${arq}.mp4" poster="media/${arq}.jpg" muted loop playsinline preload="none"></video>`
-    : `<img src="media/${arq}.jpg" alt="" loading="lazy">`}</div><div class="tag"><b>${marcas[m][0]}</b>${t === "v" ? "Vídeo" : "Foto"}<small>${marcas[m][1]}</small></div></a>`;
+    : `<img src="media/${arq}.jpg" alt="" loading="lazy">`}</div><div class="tag"><b>${marcas[m][0]}</b><small>${marcas[m][1]}</small></div></a>`;
 
 const naTela = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting && !parado) e.target.play().catch(() => {}); else e.target.pause();
@@ -328,22 +325,24 @@ function acender(m) {
 const quantas = () => innerWidth > 1100 ? 4 : innerWidth > 760 ? 3 : 2;
 // Mosaico: trabalho em pé ocupa uma coluna; deitado ocupa duas, para dar para ver.
 // Testa algumas ordens (sempre com os primeiros na frente) e fica com a que deixa menos buraco.
+// Se ainda sobrar, os últimos em pé viram uma fileira na largura toda, todos da mesma altura, para fechar reto.
 function arrumar() {
   const itens = [...wall.children], n = colunas, vao = parseFloat(getComputedStyle(wall).getPropertyValue("--vao")), cw = (wall.clientWidth - vao * (n - 1)) / n;
   itens.forEach(w => {
-    const pic = w.firstElementChild; pic.style.height = "";
+    const pic = w.firstElementChild; pic.style.height = w.style.height = "";
     w.largo = parseFloat(pic.style.getPropertyValue("--a")) > 1;
     w.style.width = (w.largo ? 2 * cw + vao : cw) + "px";
   });
   const alturas = new Map(itens.map(w => [w, w.offsetHeight]));
   const degrau = itens[0].largo ? 0 : innerWidth * .06;
-  const tentar = (janela, peso) => {
-    const fim = Array.from({ length: n }, (_, c) => c >= n / 2 ? degrau : 0), ultimo = Array(n).fill(null), resta = [...itens], lugar = [], extra = new Map();
+  const tentar = (janela, peso, k) => {
+    const fecho = k ? itens.filter(w => !w.largo).slice(-k) : [];
+    const fim = Array.from({ length: n }, (_, c) => c >= n / 2 && fecho.length < itens.length ? degrau : 0), ultimo = Array(n).fill(null), cauda = Array.from({ length: n }, () => []), resta = itens.filter(w => !fecho.includes(w)), lugar = [], extra = new Map();
     let buraco = 0;
     const esticar = (c, h) => { // sobra pequena: o trabalho de cima cresce até encostar
       const w = ultimo[c]; if (h < 1) return true;
-      if (!w || w.largo || (extra.get(w) || 0) + h > cw * .22) return false;
-      extra.set(w, (extra.get(w) || 0) + h); fim[c] += h; return true;
+      if (!w || (extra.get(w) || 0) + h > cw * .22) return false;
+      extra.set(w, (extra.get(w) || 0) + h); ultimo.forEach((u, i) => { if (u === w) fim[i] += h; }); return true;
     };
     while (resta.length) {
       const c = fim.reduce((a, y, i) => y < fim[a] - 1 ? i : a, 0); let melhor = null;
@@ -355,27 +354,43 @@ function arrumar() {
       const { w, e } = melhor;
       if (w.largo) { const d = fim[e] - fim[e + 1]; if (!esticar(d > 0 ? e + 1 : e, Math.abs(d))) buraco += Math.abs(d); }
       const y = w.largo ? Math.max(fim[e], fim[e + 1]) : fim[e];
-      lugar.push([w, e, y]); fim[e] = y + alturas.get(w) + vao; ultimo[e] = w;
+      const posto = [w, e, y]; lugar.push(posto); if (w.largo) cauda[e] = cauda[e + 1] = [posto]; else cauda[e] = [...cauda[e], posto];
+      fim[e] = y + alturas.get(w) + vao; ultimo[e] = w;
       if (w.largo) { fim[e + 1] = fim[e]; ultimo[e + 1] = w; }
       resta.splice(resta.indexOf(w), 1);
     }
-    const base = Math.max(...fim); fim.forEach((y, c) => esticar(c, base - y));
-    return { lugar, extra, base: Math.max(...fim), lado: Math.max(...fim.slice(1)), nota: buraco * 2 + fim.reduce((a, y) => a + base - y, 0) };
+    // Nivela o pé das colunas: as curtas crescem e as compridas encolhem um pouco, dividido entre os trabalhos depois do último deitado.
+    const altura = w => alturas.get(w) + (extra.get(w) || 0), solta = cauda.map((l, c) => { // o que cada coluna pode ajustar sem mexer na vizinha
+      const livre = l.filter(([w]) => !w.largo); if (livre.length) return livre;
+      const par = l.length && l[0][1] === c ? c + 1 : c - 1; return l.length && cauda[par].length === 1 ? l : [];
+    });
+    const soma = solta.map(l => l.reduce((a, [w]) => a + altura(w), 0)), muda = b => Math.max(...fim.map((y, c) => Math.abs(b - y) < 1 ? 0 : soma[c] ? Math.abs(b - y) / soma[c] : 9));
+    let base = Math.max(...fim), torto = 9;
+    for (let i = 0, a = Math.min(...fim), d = base - a; i <= 40; i++) { const m = muda(a + d * i / 40); if (m < torto) { torto = m; base = a + d * i / 40; } }
+    if (torto <= .2) {
+      const feito = new Set();
+      solta.forEach((l, c) => { let desce = 0; const falta = base - fim[c]; l.forEach(p => { if (feito.has(p)) return; feito.add(p); p[2] += desce; const q = falta * altura(p[0]) / soma[c]; extra.set(p[0], (extra.get(p[0]) || 0) + q); desce += q; }); });
+      return { lugar, extra, fecho, base, nota: buraco * 2 + torto * cw * 2 };
+    }
+    base = Math.max(...fim);
+    return { lugar, extra, fecho, base, nota: buraco * 2 + cw + fim.reduce((a, y) => a + base - y, 0) };
   };
-  const { lugar, extra, base, lado } = [3, 4, 5, 6, 8].flatMap(j => [.3, .6, 1, 2].map(p => tentar(j, p))).reduce((a, b) => b.nota < a.nota - 1 ? b : a);
+  const emPe = itens.filter(w => !w.largo).length, fileiras = [0, n - 1, n, n + 1].filter(k => !k || (n > 2 && k > 1 && emPe >= k && (itens.length > k || k > n)));
+  const { lugar, extra, fecho, base } = fileiras.flatMap(k => [3, 4, 5, 6, 8].flatMap(j => [.3, .6, 1, 2].map(p => tentar(j, p, k)))).reduce((a, b) => b.nota < a.nota - 1 ? b : a);
   lugar.forEach(([w, c, y]) => {
     w.style.left = c * (cw + vao) + "px"; w.style.top = y + "px";
     if (extra.has(w)) w.firstElementChild.style.height = w.firstElementChild.offsetHeight + extra.get(w) + "px";
     wall.append(w); // a ordem do teclado acompanha a da tela
   });
-  wall.style.height = base - vao + "px";
-  const pe = $("fim"), vazio = base - lado - 40; // só a primeira coluna passa das outras?
-  pe.style.cssText = ""; pe.classList.toggle("encaixe", n > 2 && vazio > 0);
-  if (n > 2 && vazio > 0) {
-    pe.style.width = wall.clientWidth - cw - 40 + "px";
-    if (pe.offsetHeight <= vazio) { pe.style.marginTop = -vazio + "px"; pe.style.minHeight = vazio + "px"; }
-    else { pe.classList.remove("encaixe"); pe.style.cssText = ""; }
+  let x = 0, pe = base - vao;
+  if (fecho.length) {
+    const prop = w => parseFloat(w.firstElementChild.style.getPropertyValue("--a").split("/").reduce((a, b) => a / b)), h = (wall.clientWidth - vao * (fecho.length - 1)) / fecho.reduce((a, w) => a + prop(w), 0);
+    fecho.forEach(w => { w.style.width = h * prop(w) + "px"; w.firstElementChild.style.height = h + "px"; w.style.left = x + "px"; w.style.top = base + "px"; x += h * prop(w) + vao; wall.append(w); });
+    const alto = Math.max(...fecho.map(w => w.offsetHeight));
+    fecho.forEach(w => { w.style.height = alto + "px"; });
+    pe = base + alto;
   }
+  wall.style.height = pe + "px";
 }
 function montar() {
   colunas = quantas();
